@@ -6,7 +6,7 @@ This file is generated from Conventional Commit messages by
 The format follows [Keep a Changelog](https://keepachangelog.com) and the
 project adheres to [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [0.5.1] - 2026-12-21
 
 ### CI/CD
 
@@ -15,6 +15,10 @@ project adheres to [Semantic Versioning](https://semver.org).
 ### Documentation
 
 - The server now sends HSTS, Caddy every other header (decision 112)
+
+### Miscellaneous
+
+- Update CHANGELOG
 
 ## [0.5.0] - 2026-11-14
 
