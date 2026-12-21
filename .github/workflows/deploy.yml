@@ -108,6 +108,8 @@ jobs:
           name: dist
           path: dist
 
+      # The server takes at most three key attempts per connection (MaxAuthTries 3), so every
+      # ssh below offers this key only (IdentitiesOnly=yes), never whatever an agent holds.
       - name: Set up SSH
         run: |
           mkdir -p ~/.ssh
@@ -120,10 +122,10 @@ jobs:
       - name: Sync files
         run: |
           rsync -avz --delete \
-            -e "ssh -i ~/.ssh/id_ed25519" \
+            -e "ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes" \
             ./dist/ ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/var/www/hellopolly/dist/
           rsync -avz \
-            -e "ssh -i ~/.ssh/id_ed25519" \
+            -e "ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes" \
             ./Dockerfile ./Caddyfile ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/var/www/hellopolly/
 
       # A version-tagged image AND :latest, so a bad release can be rolled back on the server
@@ -131,7 +133,7 @@ jobs:
       # 127.0.0.1:8081; nginx terminates TLS for hellopolly.gorny.dev and proxies to it.
       - name: Build and restart Docker
         run: |
-          ssh -i ~/.ssh/id_ed25519 \
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes \
             ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
             "cd /var/www/hellopolly && \
              docker build -t hello-polly:${IMAGE_TAG} -t hello-polly:latest . && \

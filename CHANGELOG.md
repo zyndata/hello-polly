@@ -6,6 +6,16 @@ This file is generated from Conventional Commit messages by
 The format follows [Keep a Changelog](https://keepachangelog.com) and the
 project adheres to [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### CI/CD
+
+- **deploy:** Offer only the deploy key over SSH, as the hardened server allows three tries
+
+### Documentation
+
+- The server now sends HSTS, Caddy every other header (decision 112)
+
 ## [0.5.0] - 2026-11-14
 
 ### Bug Fixes

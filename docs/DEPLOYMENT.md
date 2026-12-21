@@ -16,8 +16,12 @@ GitHub tag vX.Y.Z
 ```
 
 The bundle is built **in CI, never on the server**. The image is `FROM caddy:2-alpine` plus the
-prebuilt `dist/`; Caddy serves static files on plain HTTP `:8081` and is the **only** source of
-the security headers. nginx terminates TLS and proxies; it must not add headers of its own.
+prebuilt `dist/`; Caddy serves static files on plain HTTP `:8081` and is the source of every
+security header but one. nginx terminates TLS and proxies, and the server sets
+`Strict-Transport-Security` for all its sites at the `http {}` level of nginx (since
+2026-12-21, STATE.md decision 112). nginx must add nothing else, and this site's vhost must
+carry no `add_header` at all: a block with an `add_header` of its own no longer inherits the
+server's HSTS.
 
 The content pictures are not served by this server in normal operation: `deploy.yml` builds
 with `VITE_CONTENT_REF=<tag>`, so the bundle loads them from
@@ -82,7 +86,8 @@ curl -I --resolve hellopolly.gorny.dev:443:127.0.0.1 https://hellopolly.gorny.de
            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
            proxy_set_header X-Forwarded-Proto $scheme;
        }
-       # No security headers here: they come from Caddy in the container.
+       # No add_header here: Caddy in the container sends the security headers, and
+       # the server's HSTS is inherited only while this block has none of its own.
    }
    ```
 4. Certificate over DNS-01, with the nginx installer so renewals reload nginx:
@@ -259,3 +264,10 @@ standalone app, and both phones. On each of an Android phone (Chrome) and an iPh
 - **403 with `cf-mitigated: challenge`** from `curl` or CI: the WAF is challenging a
   non-browser client. Use `--resolve` as above, or check the `X-Deploy-Check` rule.
 - **Duplicate security headers**: something in nginx adds them; remove it there.
+- **No `Strict-Transport-Security`**: the vhost has gained an `add_header`, which stops it
+  inheriting the server's HSTS; remove it there.
+- **`Too many authentication failures`** or **`Permission denied (publickey)`** in the
+  deploy job: the server's sshd takes at most three key attempts per connection and only its
+  listed accounts (since 2026-12-21). The workflow offers only its own key; if the server
+  still refuses it, that is for the server's administration, not something to work around
+  in this repository.

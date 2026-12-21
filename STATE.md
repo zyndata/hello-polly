@@ -1514,6 +1514,23 @@ is optional and absent means the old behaviour).
      chef (41.3 kB at 1), in place of the pan: one English word for the verb and the person, so
      not a second word. The other pictures stay; the set is 127 pictures, 1.4 MB.
 
+### 2026-12-21 — the server's hardening (outside the phase sequence)
+
+112. **The server now sends `Strict-Transport-Security`; Caddy still sends every other
+     security header.** The VM's administration hardened the server on 2026-12-20/21 (its own
+     record, not this repository's). Two parts touch this site. *HSTS* is set for every site
+     at the `http {}` level of the host nginx (`max-age=300` for now, `63072000` later), so this
+     project does not send it and the Caddyfile does not change; the vhost stays a bare
+     `proxy_pass` with no `add_header`, since one of its own would stop it inheriting the
+     header. Checked live through Cloudflare the same day: CSP, `X-Content-Type-Options`,
+     `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and HSTS each appear
+     exactly once. *sshd* takes at most three key attempts per connection, logins only for its
+     listed accounts, no reverse tunnels and 30 s to log in; `deploy.yml` now passes
+     `-o IdentitiesOnly=yes` to every `ssh` and `rsync`, so it offers its own key only. The
+     last deploy (v0.5.0, 2026-11-14) predates the change, so **the next release is the first
+     deploy through the hardened sshd**; a refusal there goes to the server's administration,
+     not a workaround here. The Caddyfile comment and docs/DEPLOYMENT.md say the same.
+
 ## Open questions
 
 Copied from PLAN.md. Each is settled in the phase named and the answer recorded here.

@@ -1,7 +1,8 @@
 # Caddy serves the prebuilt SPA as static files. It listens on plain HTTP :8081 (:8080 is Eat
 # My Way on the same host); in production nginx terminates TLS for hellopolly.gorny.dev and
-# proxies here. Caddy is the single source of the security headers. nginx must not add its
-# own, or browsers receive duplicates.
+# proxies here. Caddy is the single source of the security headers. The host nginx adds only
+# Strict-Transport-Security (it terminates TLS); it must not add any other, or browsers
+# receive duplicates.
 
 {
 	admin off
